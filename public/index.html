@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0f1e">
+    <meta name="description" content="Algoloji Hasta Takip ve Kontrol Sistemi">
+    <title>UBA Hasta Takip</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🏥</text></svg>">
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-text">
+                    <h1>UBA</h1>
+                    <span>Hasta Takip Sistemi</span>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <a class="nav-link active" data-page="dashboard" href="#" id="nav-dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                    <span>Genel Bakış</span>
+                </a>
+                <a class="nav-link" data-page="patients" href="#" id="nav-patients">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Hastalar</span>
+                </a>
+                <a class="nav-link" data-page="add-patient" href="#" id="nav-add-patient">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    <span>Yeni Hasta</span>
+                </a>
+                <a class="nav-link" data-page="upcoming" href="#" id="nav-upcoming">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>Kontroller</span>
+                    <span class="nav-badge" id="nav-badge-upcoming" style="display:none">0</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-num" id="sidebar-total">0</span>
+                    <span class="sidebar-stat-label">Toplam Hasta</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Overlay for mobile sidebar -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- Main -->
+        <main class="main" id="main">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="hamburger" id="hamburger" aria-label="Menu">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <div class="search-box" id="search-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="global-search" placeholder="Hasta ara..." autocomplete="off" autocorrect="off" spellcheck="false">
+                    </div>
+                </div>
+                <div class="header-right">
+                    <time class="header-date" id="header-date"></time>
+                </div>
+            </header>
+
+            <!-- Page: Dashboard -->
+            <section class="page active" id="page-dashboard">
+                <div class="page-title-row">
+                    <div>
+                        <h2>Genel Bakış</h2>
+                        <p class="page-sub">Hasta ve kontrol istatistikleri</p>
+                    </div>
+                </div>
+
+                <div class="metrics">
+                    <div class="metric metric--blue">
+                        <div class="metric-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                        <div class="metric-body">
+                            <span class="metric-val" id="m-total">0</span>
+                            <span class="metric-label">Toplam Hasta</span>
+                        </div>
+                    </div>
+                    <div class="metric metric--emerald">
+                        <div class="metric-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                        <div class="metric-body">
+                            <span class="metric-val" id="m-week">0</span>
+                            <span class="metric-label">Bu Hafta Kontrol</span>
+                        </div>
+                    </div>
+                    <div class="metric metric--amber">
+                        <div class="metric-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                        <div class="metric-body">
+                            <span class="metric-val" id="m-today">0</span>
+                            <span class="metric-label">Bugün Kontrol</span>
+                        </div>
+                    </div>
+                    <div class="metric metric--rose">
+                        <div class="metric-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+                        <div class="metric-body">
+                            <span class="metric-val" id="m-overdue">0</span>
+                            <span class="metric-label">Gecikmiş</span>
+                        </div>
+                    </div>
+                    <div class="metric metric--violet">
+                        <div class="metric-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                        <div class="metric-body">
+                            <span class="metric-val" id="m-completed">0</span>
+                            <span class="metric-label">Tamamlanan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Procedure breakdown -->
+                <div class="grid-2">
+                    <div class="glass-card">
+                        <div class="glass-card-head">
+                            <h3>İşlem Dağılımı</h3>
+                        </div>
+                        <div class="glass-card-body" id="procedure-breakdown">
+                            <div class="empty-mini">Henüz veri yok</div>
+                        </div>
+                    </div>
+                    <div class="glass-card">
+                        <div class="glass-card-head">
+                            <h3>Son Eklenen Hastalar</h3>
+                        </div>
+                        <div class="glass-card-body no-pad" id="recent-patients">
+                            <div class="empty-mini">Henüz hasta eklenmedi</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Page: Patients -->
+            <section class="page" id="page-patients">
+                <div class="page-title-row">
+                    <div>
+                        <h2>Hastalar</h2>
+                        <p class="page-sub">Tüm kayıtlı hastaları görüntüleyin</p>
+                    </div>
+                    <button class="btn btn--primary" onclick="goTo('add-patient')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Yeni Hasta
+                    </button>
+                </div>
+
+                <div class="filters">
+                    <input type="text" class="filter-input" id="f-search" placeholder="Hasta ara..." autocomplete="off">
+                    <select class="filter-select" id="f-procedure"><option value="">Tüm İşlemler</option></select>
+                    <select class="filter-select" id="f-status">
+                        <option value="">Tüm Durumlar</option>
+                        <option value="pending">Kontrol Bekliyor</option>
+                        <option value="completed">Tamamlandı</option>
+                    </select>
+                </div>
+
+                <div class="glass-card no-pad">
+                    <div class="table-wrap">
+                        <table class="tbl" id="patients-table">
+                            <thead>
+                                <tr>
+                                    <th>Hasta</th>
+                                    <th>TC Kimlik</th>
+                                    <th>Telefon</th>
+                                    <th>Yaş</th>
+                                    <th>İşlem</th>
+                                    <th>İşlem Tarihi</th>
+                                    <th>2. Hafta</th>
+                                    <th>4. Hafta</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patients-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" id="patients-empty" style="display:none">
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                        <h4>Hasta bulunamadı</h4>
+                        <p>Arama kriterlerinizi değiştirin veya yeni hasta ekleyin</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Page: Add Patient -->
+            <section class="page" id="page-add-patient">
+                <div class="page-title-row">
+                    <div>
+                        <h2 id="form-title">Yeni Hasta Kaydı</h2>
+                        <p class="page-sub">Hasta bilgilerini girerek kayıt oluşturun</p>
+                    </div>
+                </div>
+
+                <form class="glass-card form-card" id="patient-form" novalidate>
+                    <!-- Personal Info -->
+                    <div class="form-section">
+                        <div class="form-section-head">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            Kişisel Bilgiler
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="f-name">Ad <span class="req">*</span></label>
+                                <input type="text" id="f-name" placeholder="Hastanın adı" required autocomplete="off">
+                            </div>
+                            <div class="form-field">
+                                <label for="f-surname">Soyad <span class="req">*</span></label>
+                                <input type="text" id="f-surname" placeholder="Hastanın soyadı" required autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="f-tc">TC Kimlik No <span class="req">*</span></label>
+                                <input type="text" id="f-tc" placeholder="11 haneli TC kimlik" maxlength="11" inputmode="numeric" required autocomplete="off">
+                            </div>
+                            <div class="form-field">
+                                <label for="f-age">Yaş <span class="req">*</span></label>
+                                <input type="number" id="f-age" placeholder="Yaş" min="0" max="150" inputmode="numeric" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="f-phone">Telefon</label>
+                                <input type="tel" id="f-phone" placeholder="05XX XXX XX XX" inputmode="tel" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Procedure Info -->
+                    <div class="form-section">
+                        <div class="form-section-head">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                            İşlem Bilgileri
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="f-proc">Yapılan İşlem <span class="req">*</span></label>
+                                <select id="f-proc" required>
+                                    <option value="">İşlem seçin...</option>
+                                    <optgroup label="Girişimsel Ağrı Tedavisi">
+                                        <option value="Lomber DRG">Lomber DRG</option>
+                                        <option value="Servikal DRG">Servikal DRG</option>
+                                        <option value="Torakal DRG">Torakal DRG</option>
+                                        <option value="Faset Eklem Blokajı">Faset Eklem Blokajı</option>
+                                        <option value="Medial Branch Blok">Medial Branch Blok</option>
+                                        <option value="Epidural Steroid Enjeksiyonu">Epidural Steroid Enjeksiyonu</option>
+                                        <option value="Kaudal Epidural Enjeksiyon">Kaudal Epidural Enjeksiyon</option>
+                                        <option value="Transforaminal Epidural Enjeksiyon">Transforaminal Epidural Enjeksiyon</option>
+                                    </optgroup>
+                                    <optgroup label="Eklem Enjeksiyonları">
+                                        <option value="Kalça Eklem Enjeksiyonu">Kalça Eklem Enjeksiyonu</option>
+                                        <option value="Diz Eklem Enjeksiyonu">Diz Eklem Enjeksiyonu</option>
+                                        <option value="Omuz Eklem Enjeksiyonu">Omuz Eklem Enjeksiyonu</option>
+                                        <option value="Sakroiliak Eklem Enjeksiyonu">Sakroiliak Eklem Enjeksiyonu</option>
+                                    </optgroup>
+                                    <optgroup label="Bursit Tedavileri">
+                                        <option value="Trokanter Bursit Enjeksiyonu">Trokanter Bursit Enjeksiyonu</option>
+                                        <option value="Subacromial Bursit Enjeksiyonu">Subacromial Bursit Enjeksiyonu</option>
+                                    </optgroup>
+                                    <optgroup label="Sinir Blokları">
+                                        <option value="Stellat Ganglion Blokajı">Stellat Ganglion Blokajı</option>
+                                        <option value="Supraskapuler Sinir Blokajı">Supraskapuler Sinir Blokajı</option>
+                                        <option value="Trigeminal Sinir Blokajı">Trigeminal Sinir Blokajı</option>
+                                        <option value="İnterkostal Sinir Blokajı">İnterkostal Sinir Blokajı</option>
+                                        <option value="Lateral Femoral Kutanöz Sinir Blokajı">Lateral Femoral Kutanöz Sinir Blokajı</option>
+                                    </optgroup>
+                                    <optgroup label="Diğer İşlemler">
+                                        <option value="Tetik Nokta Enjeksiyonu">Tetik Nokta Enjeksiyonu</option>
+                                        <option value="PRP Tedavisi">PRP Tedavisi</option>
+                                        <option value="Ozon Tedavisi">Ozon Tedavisi</option>
+                                        <option value="Prolotherapy">Prolotherapy</option>
+                                        <option value="Radiofrequency Ablasyon">Radiofrequency Ablasyon</option>
+                                        <option value="other">Diğer (Özel Giriş)...</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div class="form-field" id="custom-proc-field" style="display:none">
+                                <label for="f-custom-proc">Özel İşlem Adı <span class="req">*</span></label>
+                                <input type="text" id="f-custom-proc" placeholder="İşlem adını yazın">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="f-date">İşlem Tarihi <span class="req">*</span></label>
+                                <input type="date" id="f-date" required>
+                            </div>
+                        </div>
+
+                        <div class="followup-preview" id="followup-preview" style="display:none">
+                            <div class="followup-box">
+                                <span class="followup-label">2. Hafta Kontrol</span>
+                                <span class="followup-val" id="prev-2w">—</span>
+                            </div>
+                            <div class="followup-box">
+                                <span class="followup-label">4. Hafta Kontrol</span>
+                                <span class="followup-val" id="prev-4w">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="form-section">
+                        <div class="form-section-head">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            Notlar
+                        </div>
+                        <div class="form-field full">
+                            <label for="f-notes">İlk Notlar</label>
+                            <textarea id="f-notes" rows="3" placeholder="Hasta hakkında notlar..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn--ghost" onclick="resetForm()">Temizle</button>
+                        <button type="submit" class="btn btn--primary btn--lg" id="form-submit-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            Kaydet
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Page: Upcoming -->
+            <section class="page" id="page-upcoming">
+                <div class="page-title-row">
+                    <div>
+                        <h2>Yaklaşan Kontroller</h2>
+                        <p class="page-sub">Kontrole gelecek hastaları takip edin</p>
+                    </div>
+                </div>
+
+                <div class="tabs" id="upcoming-tabs">
+                    <button class="tab active" data-filter="all">Tümü</button>
+                    <button class="tab" data-filter="today">Bugün</button>
+                    <button class="tab" data-filter="this-week">Bu Hafta</button>
+                    <button class="tab" data-filter="overdue">Gecikmiş</button>
+                </div>
+
+                <div id="upcoming-list" class="upcoming-list"></div>
+                <div class="empty-state" id="upcoming-empty" style="display:none">
+                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <h4>Yaklaşan kontrol yok</h4>
+                    <p>Tüm kontroller tamamlanmış görünüyor</p>
+                </div>
+            </section>
+
+            <!-- Page: Patient Detail -->
+            <section class="page" id="page-detail">
+                <div class="page-title-row">
+                    <button class="btn btn--ghost btn--sm" onclick="goTo('patients')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                        Geri
+                    </button>
+                </div>
+
+                <div class="detail-layout">
+                    <!-- Patient info card -->
+                    <div class="glass-card detail-info-card">
+                        <div class="detail-avatar" id="d-avatar"></div>
+                        <h3 id="d-name">—</h3>
+                        <span class="detail-tc" id="d-tc">—</span>
+                        <div class="detail-fields" id="d-fields"></div>
+                        <div class="detail-danger-zone">
+                            <button class="btn btn--danger btn--sm" id="btn-delete">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                Hastayı Sil
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Controls timeline -->
+                    <div class="detail-controls">
+                        <div class="control-card control-card--w2" id="cc-2w">
+                            <div class="cc-head">
+                                <span class="cc-badge cc-badge--w2">2. Hafta</span>
+                                <span class="cc-date" id="cc-2w-date">—</span>
+                                <span class="cc-status" id="cc-2w-status"></span>
+                            </div>
+                            <div class="cc-body">
+                                <label>Kontrol Notları</label>
+                                <textarea id="notes-2w" rows="4" placeholder="2. hafta kontrol notlarını yazın..."></textarea>
+                                <div class="cc-footer">
+                                    <button class="btn btn--primary btn--sm" onclick="saveNote(2)">Kaydet</button>
+                                    <label class="check-label">
+                                        <input type="checkbox" id="chk-2w">
+                                        <span class="checkmark"></span>
+                                        Kontrol Tamamlandı
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-card control-card--w4" id="cc-4w">
+                            <div class="cc-head">
+                                <span class="cc-badge cc-badge--w4">4. Hafta</span>
+                                <span class="cc-date" id="cc-4w-date">—</span>
+                                <span class="cc-status" id="cc-4w-status"></span>
+                            </div>
+                            <div class="cc-body">
+                                <label>Kontrol Notları</label>
+                                <textarea id="notes-4w" rows="4" placeholder="4. hafta kontrol notlarını yazın..."></textarea>
+                                <div class="cc-footer">
+                                    <button class="btn btn--primary btn--sm" onclick="saveNote(4)">Kaydet</button>
+                                    <label class="check-label">
+                                        <input type="checkbox" id="chk-4w">
+                                        <span class="checkmark"></span>
+                                        Kontrol Tamamlandı
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-card control-card--general">
+                            <div class="cc-head">
+                                <span class="cc-badge cc-badge--gen">Genel Notlar</span>
+                            </div>
+                            <div class="cc-body">
+                                <textarea id="notes-gen" rows="4" placeholder="Genel hasta notları..."></textarea>
+                                <div class="cc-footer">
+                                    <button class="btn btn--primary btn--sm" onclick="saveNote('gen')">Kaydet</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div class="toasts" id="toasts"></div>
+
+    <!-- Delete Modal -->
+    <div class="modal-bg" id="modal-delete">
+        <div class="modal">
+            <div class="modal-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <h3>Hastayı silmek istediğinize emin misiniz?</h3>
+            <p>Bu işlem geri alınamaz. Tüm veriler kalıcı olarak silinecektir.</p>
+            <div class="modal-btns">
+                <button class="btn btn--ghost" id="modal-cancel">İptal</button>
+                <button class="btn btn--danger" id="modal-confirm">Evet, Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
